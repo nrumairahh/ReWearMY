@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { Avatar } from '@/components/ui'
-import { ACCOUNT_NAV_LINKS } from '@/config/navigation'
+import { ACCOUNT_NAV_LINKS, ADMIN_NAV_LINKS, NGO_NAV_LINKS } from '@/config/navigation'
 import { useAuth } from '@/hooks/useAuth'
+import { hasRole } from '@/utils/roles'
 import { cn } from '@/utils/cn'
 import Logo from './Logo'
 
@@ -19,6 +20,10 @@ const linkClass = ({ isActive }) =>
  */
 export default function Sidebar({ onNavigate }) {
   const { user, signOut } = useAuth()
+  const roleSections = [
+    { role: 'ngo', title: 'Organisation', links: NGO_NAV_LINKS },
+    { role: 'admin', title: 'Admin', links: ADMIN_NAV_LINKS },
+  ].filter((section) => hasRole(user, section.role))
   const name = user?.user_metadata?.full_name ?? user?.email ?? 'Guest preview'
 
   return (
@@ -33,6 +38,18 @@ export default function Sidebar({ onNavigate }) {
           </NavLink>
         ))}
       </nav>
+
+      {roleSections.map((section) => (
+        <nav key={section.role} aria-label={section.title} className="flex flex-col gap-1">
+          <p className="px-4 text-xs font-semibold uppercase tracking-wide text-ink-faint">{section.title}</p>
+          {section.links.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} onClick={onNavigate} className={linkClass}>
+              <Icon className="size-5 shrink-0" aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      ))}
 
       <div className="mt-auto flex flex-col gap-3 border-t border-line pt-5">
         <div className="flex items-center gap-3">
